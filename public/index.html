@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Régulation émotionnelle — La Douceur v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #F5F0EB;
+    --sand-deep: #EDE5DA;
+    --sand-mid: #E4D9CC;
+    --terracotta: #8C7B6E;
+    --terracotta-light: #C8B8A2;
+    --terracotta-warm: #A67C6B;
+    --brown-dark: #2C2420;
+    --brown-mid: #3D3228;
+    --brown-soft: #4A3C35;
+    --green: #7CAE9E;
+    --blue: #7B9BAE;
+    --purple: #9B8BAE;
+    --radius: 18px;
+    --shadow: 0 8px 32px rgba(44,36,32,0.10);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--sand); color:var(--brown-dark); min-height:100vh; }
+
+  nav { padding:16px 24px; border-bottom:1px solid var(--terracotta-light); display:flex; justify-content:space-between; align-items:center; background:var(--sand); position:sticky; top:0; z-index:100; }
+  .brand { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:17px; }
+  .nav-right { display:flex; gap:12px; align-items:center; }
+  .nav-step { font-size:11px; font-weight:600; color:var(--terracotta); letter-spacing:1.5px; text-transform:uppercase; }
+  .history-btn { background:transparent; border:1.5px solid var(--terracotta-light); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; color:var(--terracotta); cursor:pointer; transition:all 0.2s; }
+  .history-btn:hover { border-color:var(--terracotta); }
+
+  .screen { display:none; animation:rise 0.4s cubic-bezier(0.22,1,0.36,1); }
+  .screen.active { display:block; }
+  @keyframes rise { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .wrap { max-width:620px; margin:0 auto; padding:36px 20px 80px; }
+
+  .tag { font-size:10px; font-weight:600; letter-spacing:3px; color:var(--terracotta); text-transform:uppercase; margin-bottom:14px; }
+  h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(28px,5vw,42px); font-weight:400; line-height:1.15; margin-bottom:10px; }
+  h1 em { font-style:italic; color:var(--terracotta-warm); }
+  .intro-text { font-size:15px; line-height:1.75; color:var(--terracotta); margin-bottom:32px; }
+  .sep { width:48px; height:1px; background:var(--terracotta-light); margin:22px 0; }
+
+  /* PROFILE SELECTOR */
+  .profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
+  .profile-card { background:white; border:1.5px solid var(--sand-mid); border-radius:14px; padding:16px; cursor:pointer; transition:all 0.2s; }
+  .profile-card:hover { border-color:var(--terracotta); }
+  .profile-card.selected { border-color:var(--terracotta-warm); background:var(--sand-deep); }
+  .profile-card .profile-icon { font-size:24px; margin-bottom:8px; display:block; }
+  .profile-card .profile-name { font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:500; margin-bottom:4px; }
+  .profile-card .profile-desc { font-size:12px; color:var(--terracotta); line-height:1.5; }
+
+  /* INTENSITY */
+  .intensity-wrap { background:white; border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); margin-bottom:16px; border:1px solid var(--sand-mid); }
+  .intensity-display { text-align:center; margin-bottom:14px; }
+  .intensity-num { font-family:'Cormorant Garamond',serif; font-size:60px; font-weight:400; line-height:1; color:var(--brown-dark); transition:color 0.3s; }
+  .intensity-desc { font-family:'Cormorant Garamond',serif; font-size:16px; font-style:italic; color:var(--terracotta); margin-top:4px; }
+  input[type="range"] { width:100%; -webkit-appearance:none; height:6px; border-radius:3px; background:var(--sand-deep); outline:none; cursor:pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--terracotta-warm); cursor:pointer; box-shadow:0 2px 8px rgba(166,124,107,0.35); transition:transform 0.2s; }
+  input[type="range"]::-webkit-slider-thumb:hover { transform:scale(1.2); }
+
+  /* BODY & CONTEXT */
+  .field-label { font-size:11px; font-weight:600; letter-spacing:2px; color:var(--terracotta); text-transform:uppercase; margin-bottom:8px; display:block; }
+  .body-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+  .body-chip { padding:11px 12px; border:1.5px solid var(--sand-mid); border-radius:10px; font-size:13px; font-weight:500; cursor:pointer; background:white; color:var(--brown-soft); transition:all 0.2s; display:flex; align-items:center; gap:8px; }
+  .body-chip:hover { border-color:var(--terracotta); }
+  .body-chip.selected { border-color:var(--terracotta-warm); background:var(--sand-deep); color:var(--brown-dark); font-weight:600; }
+  .context-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:18px; }
+  .context-chip { padding:9px 8px; border:1.5px solid var(--sand-mid); border-radius:10px; font-size:12px; font-weight:500; cursor:pointer; background:white; color:var(--brown-soft); transition:all 0.2s; text-align:center; }
+  .context-chip:hover { border-color:var(--terracotta); }
+  .context-chip.selected { border-color:var(--terracotta-warm); background:var(--sand-deep); color:var(--brown-dark); font-weight:600; }
+
+  textarea { width:100%; background:white; border:1.5px solid var(--sand-mid); border-radius:12px; padding:14px 16px; font-family:'DM Sans',sans-serif; font-size:14px; color:var(--brown-dark); resize:vertical; outline:none; transition:border-color 0.2s; min-height:80px; margin-bottom:18px; }
+  textarea:focus { border-color:var(--terracotta); }
+
+  /* BUTTONS */
+  .btn-primary { background:var(--brown-dark); color:var(--sand); border:none; border-radius:12px; padding:14px 28px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; gap:8px; }
+  .btn-primary:hover { background:var(--brown-mid); transform:translateY(-1px); }
+  .btn-secondary { background:transparent; color:var(--terracotta); border:1.5px solid var(--terracotta-light); border-radius:12px; padding:12px 22px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; }
+  .btn-secondary:hover { border-color:var(--terracotta); }
+  .btn-group { display:flex; gap:10px; flex-wrap:wrap; }
+
+  /* NEURO BOX */
+  .neuro-box { background:var(--brown-dark); color:var(--sand); border-radius:var(--radius); padding:22px 26px; margin-bottom:16px; }
+  .neuro-label { font-size:10px; letter-spacing:2.5px; color:var(--terracotta-light); text-transform:uppercase; margin-bottom:10px; font-weight:600; }
+  .neuro-title { font-family:'Cormorant Garamond',serif; font-size:20px; margin-bottom:8px; }
+  .neuro-text { font-size:14px; line-height:1.8; color:var(--terracotta-light); }
+  .neuro-text strong { color:var(--sand); }
+
+  /* TECHNIQUE */
+  .technique-card { background:white; border-radius:var(--radius); overflow:hidden; margin-bottom:12px; border:1px solid var(--sand-mid); box-shadow:var(--shadow); }
+  .technique-header { padding:16px 20px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; background:var(--sand); }
+  .technique-header:hover { background:var(--sand-deep); }
+  .technique-header-left { display:flex; align-items:center; gap:10px; }
+  .technique-num { width:26px; height:26px; border-radius:8px; background:var(--terracotta); color:white; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .technique-name { font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:500; }
+  .technique-toggle { color:var(--terracotta); font-size:20px; transition:transform 0.3s; }
+  .technique-body { padding:0 20px; max-height:0; overflow:hidden; transition:max-height 0.4s ease, padding 0.3s; }
+  .technique-body.open { max-height:600px; padding:16px 20px 20px; }
+  .technique-body p { font-size:14px; line-height:1.75; color:var(--brown-soft); margin-bottom:10px; }
+  .technique-steps { background:var(--sand); border-radius:10px; padding:12px 14px; margin-top:8px; }
+  .technique-step { font-size:13px; line-height:1.6; color:var(--brown-dark); padding:3px 0; display:flex; gap:10px; }
+  .step-num { color:var(--terracotta); font-weight:700; flex-shrink:0; }
+
+  /* BREATHING TIMER */
+  .breathing-container { text-align:center; padding:20px 0; }
+  .breathing-circle-wrap { position:relative; width:160px; height:160px; margin:0 auto 16px; }
+  .breathing-svg { width:160px; height:160px; transform:rotate(-90deg); }
+  .breathing-track { fill:none; stroke:var(--sand-mid); stroke-width:8; }
+  .breathing-progress { fill:none; stroke:var(--green); stroke-width:8; stroke-linecap:round; stroke-dasharray:440; stroke-dashoffset:440; transition:stroke-dashoffset 0.1s linear; }
+  .breathing-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+  .breathing-instruction { font-family:'Cormorant Garamond',serif; font-size:18px; font-style:italic; color:var(--brown-dark); line-height:1.3; }
+  .breathing-count { font-size:28px; font-weight:600; color:var(--terracotta-warm); }
+  .breathing-controls { display:flex; gap:10px; justify-content:center; margin-top:12px; }
+  .breath-btn { padding:10px 20px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all 0.2s; }
+  .breath-start { background:var(--brown-dark); color:var(--sand); }
+  .breath-start:hover { background:var(--brown-mid); }
+  .breath-stop { background:var(--sand-mid); color:var(--brown-soft); }
+  .breath-stop:hover { background:var(--sand-deep); }
+  .breath-cycles { font-size:12px; color:var(--terracotta); margin-top:8px; }
+
+  /* AI BOX */
+  .ai-box { background:var(--sand-deep); border:1px solid var(--terracotta-light); border-radius:var(--radius); padding:22px 26px; margin-bottom:18px; display:none; animation:rise 0.4s ease; }
+  .ai-box.visible { display:block; }
+  .ai-label { font-size:10px; letter-spacing:2.5px; color:var(--terracotta); text-transform:uppercase; margin-bottom:12px; font-weight:600; }
+  .loading-dots { display:flex; gap:6px; padding:8px 0; }
+  .loading-dots span { width:8px; height:8px; border-radius:50%; background:var(--terracotta-light); animation:pulse 1.3s ease-in-out infinite; }
+  .loading-dots span:nth-child(2) { animation-delay:0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay:0.4s; }
+  @keyframes pulse { 0%,80%,100%{transform:scale(0.7);opacity:0.5} 40%{transform:scale(1);opacity:1} }
+  .ai-text { font-size:14px; line-height:1.85; color:var(--brown-dark); display:none; }
+
+  /* HISTORY */
+  .history-panel { position:fixed; inset:0; background:rgba(44,36,32,0.5); z-index:200; display:none; animation:fadeIn 0.3s ease; }
+  .history-panel.open { display:flex; align-items:flex-end; justify-content:center; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .history-drawer { background:var(--sand); border-radius:20px 20px 0 0; width:100%; max-width:620px; max-height:80vh; overflow-y:auto; padding:28px 24px 40px; animation:slideUp 0.35s cubic-bezier(0.22,1,0.36,1); }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .history-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+  .history-title { font-family:'Cormorant Garamond',serif; font-size:24px; }
+  .history-close { background:none; border:none; font-size:22px; cursor:pointer; color:var(--terracotta); }
+  .history-empty { text-align:center; color:var(--terracotta); font-style:italic; padding:32px; font-family:'Cormorant Garamond',serif; font-size:18px; }
+  .history-item { background:white; border-radius:14px; padding:16px; margin-bottom:10px; border:1px solid var(--sand-mid); }
+  .history-item-date { font-size:11px; color:var(--terracotta); font-weight:600; letter-spacing:1px; margin-bottom:6px; }
+  .history-item-intensity { display:inline-flex; align-items:center; gap:6px; margin-bottom:6px; }
+  .intensity-badge { width:32px; height:32px; border-radius:8px; background:var(--sand-deep); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; color:var(--terracotta-warm); }
+  .history-item-context { font-size:13px; color:var(--brown-soft); }
+  .history-item-note { font-size:13px; color:var(--brown-dark); margin-top:6px; font-style:italic; border-left:2px solid var(--terracotta-light); padding-left:10px; }
+  .history-clear { margin-top:16px; width:100%; }
+
+  /* CLOSING */
+  .closing-box { background:var(--brown-dark); border-radius:var(--radius); padding:28px; text-align:center; margin-bottom:18px; }
+  .closing-title { font-family:'Cormorant Garamond',serif; font-size:24px; font-style:italic; color:var(--sand); margin-bottom:10px; }
+  .closing-text { font-size:14px; line-height:1.8; color:var(--terracotta-light); margin-bottom:18px; }
+
+  /* WELCOME */
+  .welcome-hero { background:white; border-radius:var(--radius); padding:36px 28px; box-shadow:var(--shadow); margin-bottom:18px; border:1px solid var(--sand-mid); text-align:center; }
+  .welcome-icon { width:68px; height:68px; border-radius:18px; background:var(--sand-deep); display:flex; align-items:center; justify-content:center; font-size:30px; margin:0 auto 18px; }
+  .steps-preview { display:flex; gap:0; margin:24px 0; position:relative; }
+  .steps-preview::before { content:''; position:absolute; top:17px; left:18px; right:18px; height:1px; background:var(--sand-mid); z-index:0; }
+  .step-preview { flex:1; text-align:center; position:relative; z-index:1; }
+  .step-preview-dot { width:34px; height:34px; border-radius:10px; background:var(--sand-deep); border:1.5px solid var(--terracotta-light); display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-size:13px; font-weight:700; color:var(--terracotta); }
+  .step-preview-label { font-size:10px; color:var(--terracotta); font-weight:600; line-height:1.3; }
+  .brand-footer { text-align:center; font-size:11px; color:var(--terracotta-light); letter-spacing:2px; font-weight:600; margin-top:18px; }
+
+  /* PROFILE BADGE */
+  .profile-badge { display:inline-flex; align-items:center; gap:6px; background:var(--sand-deep); border:1px solid var(--terracotta-light); border-radius:20px; padding:4px 12px; font-size:12px; font-weight:600; color:var(--terracotta); margin-bottom:16px; }
+
+  @media(max-width:480px) {
+    .body-grid { grid-template-columns:1fr; }
+    .context-grid { grid-template-columns:1fr 1fr; }
+    .profile-grid { grid-template-columns:1fr 1fr; }
+    .wrap { padding:24px 14px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">La Douceur</div>
+  <div class="nav-right">
+    <div class="nav-step" id="nav-step">Régulation émotionnelle</div>
+    <button class="history-btn" onclick="openHistory()">Historique</button>
+  </div>
+</nav>
+
+<!-- HISTORY PANEL -->
+<div class="history-panel" id="history-panel" onclick="closeHistoryOutside(event)">
+  <div class="history-drawer">
+    <div class="history-header">
+      <div class="history-title">Mes sessions</div>
+      <button class="history-close" onclick="closeHistory()">×</button>
+    </div>
+    <div id="history-list"></div>
+    <button class="btn-secondary history-clear" onclick="clearHistory()" style="display:none" id="clear-btn">Effacer l'historique</button>
+  </div>
+</div>
+
+<!-- S0 : WELCOME -->
+<div class="screen active" id="s0">
+  <div class="wrap">
+    <div class="welcome-hero">
+      <div class="welcome-icon">🌿</div>
+      <div class="tag">Outil de régulation v2</div>
+      <h1>Quelque chose<br>se passe <em>en toi.</em></h1>
+      <p class="intro-text">Cet outil t'accompagne en quatre étapes — personnalisé selon ton profil, avec un minuteur de respiration guidée et un historique de tes sessions.</p>
+      <div class="steps-preview">
+        <div class="step-preview"><div class="step-preview-dot">1</div><div class="step-preview-label">Identifier</div></div>
+        <div class="step-preview"><div class="step-preview-dot">2</div><div class="step-preview-label">Comprendre</div></div>
+        <div class="step-preview"><div class="step-preview-dot">3</div><div class="step-preview-label">Réguler</div></div>
+        <div class="step-preview"><div class="step-preview-dot">4</div><div class="step-preview-label">Intégrer</div></div>
+      </div>
+      <button class="btn-primary" onclick="goTo('s-profile')" style="width:100%;justify-content:center">Commencer →</button>
+    </div>
+    <div class="brand-footer">LA DOUCEUR · NEURODIVERSITÉ ET SANTÉ MENTALE</div>
+  </div>
+</div>
+
+<!-- S-PROFILE : PROFIL -->
+<div class="screen" id="s-profile">
+  <div class="wrap">
+    <div class="tag">Profil</div>
+    <h1>Quel est ton <em>profil</em><br>principal ?</h1>
+    <p class="intro-text">Les techniques proposées s'adapteront à ton fonctionnement spécifique.</p>
+    <div class="profile-grid">
+      <div class="profile-card" onclick="selectProfile(this,'tdah')">
+        <span class="profile-icon">⚡</span>
+        <div class="profile-name">TDAH</div>
+        <div class="profile-desc">Dysrégulation émotionnelle, impulsivité, surcharge cognitive</div>
+      </div>
+      <div class="profile-card" onclick="selectProfile(this,'autisme')">
+        <span class="profile-icon">🌀</span>
+        <div class="profile-name">Autisme / TSA</div>
+        <div class="profile-desc">Surcharge sensorielle, transitions difficiles, masking</div>
+      </div>
+      <div class="profile-card" onclick="selectProfile(this,'hypersensibilite')">
+        <span class="profile-icon">✦</span>
+        <div class="profile-name">Hypersensibilité</div>
+        <div class="profile-desc">Intensité émotionnelle, surcharge environnementale</div>
+      </div>
+      <div class="profile-card" onclick="selectProfile(this,'borderline')">
+        <span class="profile-icon">◇</span>
+        <div class="profile-name">Borderline</div>
+        <div class="profile-desc">Vagues émotionnelles intenses, peur du rejet</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="goToIdentifier()">Continuer →</button>
+      <button class="btn-secondary" onclick="goTo('s0')">← Retour</button>
+    </div>
+  </div>
+</div>
+
+<!-- S1 : IDENTIFIER -->
+<div class="screen" id="s1">
+  <div class="wrap">
+    <div class="tag">Étape 1 / 4 — Identifier</div>
+    <div class="profile-badge" id="profile-badge-s1"></div>
+    <h1>Où en <em>es-tu</em><br>en ce moment ?</h1>
+    <p class="intro-text">On commence par ce que le corps dit.</p>
+
+    <div class="intensity-wrap">
+      <span class="field-label">Intensité de ce que tu vis</span>
+      <div class="intensity-display">
+        <div class="intensity-num" id="intensity-num">5</div>
+        <div class="intensity-desc" id="intensity-desc">Inconfortable mais gérable</div>
+      </div>
+      <input type="range" min="1" max="10" value="5" id="intensity-slider" oninput="updateIntensity(this.value)">
+      <div style="display:flex;justify-content:space-between;margin-top:6px">
+        <span style="font-size:11px;color:var(--terracotta)">Léger</span>
+        <span style="font-size:11px;color:var(--terracotta)">Intense</span>
+      </div>
+    </div>
+
+    <span class="field-label">Ce que je sens dans mon corps</span>
+    <div class="body-grid">
+      <div class="body-chip" onclick="toggleBody(this)" data-val="tension dans la poitrine"><span>🫁</span>Tension poitrine</div>
+      <div class="body-chip" onclick="toggleBody(this)" data-val="gorge serrée"><span>🫀</span>Gorge serrée</div>
+      <div class="body-chip" onclick="toggleBody(this)" data-val="ventre noué"><span>🌀</span>Ventre noué</div>
+      <div class="body-chip" onclick="toggleBody(this)" data-val="mâchoire contractée"><span>😬</span>Mâchoire crispée</div>
+      <div class="body-chip" onclick="toggleBody(this)" data-val="agitation dans les jambes"><span>🦵</span>Agitation jambes</div>
+      <div class="body-chip" onclick="toggleBody(this)" data-val="tête lourde"><span>🧠</span>Tête lourde</div>
+      <div class="body-chip" onclick="toggleBody(this)" data-val="souffle court"><span>💨</span>Souffle court</div>
+      <div class="body-chip" onclick="toggleBody(this)" data-val="larmes proches"><span>💧</span>Larmes proches</div>
+    </div>
+
+    <span class="field-label">Contexte</span>
+    <div class="context-grid">
+      <div class="context-chip" onclick="toggleContext(this)" data-val="une interaction difficile">Interaction</div>
+      <div class="context-chip" onclick="toggleContext(this)" data-val="surcharge de travail">Surcharge</div>
+      <div class="context-chip" onclick="toggleContext(this)" data-val="un conflit">Conflit</div>
+      <div class="context-chip" onclick="toggleContext(this)" data-val="une erreur faite">Erreur</div>
+      <div class="context-chip" onclick="toggleContext(this)" data-val="une transition">Transition</div>
+      <div class="context-chip" onclick="toggleContext(this)" data-val="sans raison précise">Sans raison</div>
+    </div>
+
+    <label class="field-label">En quelques mots</label>
+    <textarea id="situation" placeholder="Ce n'est pas obligatoire. Mais écrire aide parfois à poser ce qui déborde..."></textarea>
+    <button class="btn-primary" onclick="goToComprendre()">Comprendre ce qui se passe →</button>
+  </div>
+</div>
+
+<!-- S2 : COMPRENDRE -->
+<div class="screen" id="s2">
+  <div class="wrap">
+    <div class="tag">Étape 2 / 4 — Comprendre</div>
+    <div class="profile-badge" id="profile-badge-s2"></div>
+    <h1>Ce qui se passe<br><em>dans ton cerveau</em></h1>
+    <p class="intro-text">Ce que tu vis a une explication neurologique. Ce n'est pas de la faiblesse.</p>
+    <div class="neuro-box">
+      <div class="neuro-label">Neurologie de ce moment</div>
+      <div class="neuro-title" id="neuro-title"></div>
+      <div class="neuro-text" id="neuro-text"></div>
+    </div>
+    <div class="neuro-box" id="profile-neuro-box" style="background:var(--brown-mid)">
+      <div class="neuro-label">Spécifique à ton profil</div>
+      <div class="neuro-text" id="profile-neuro-text"></div>
+    </div>
+    <div style="margin-top:8px" class="btn-group">
+      <button class="btn-primary" onclick="goTo('s3')">Voir les techniques →</button>
+      <button class="btn-secondary" onclick="goTo('s1')">← Retour</button>
+    </div>
+  </div>
+</div>
+
+<!-- S3 : RÉGULER -->
+<div class="screen" id="s3">
+  <div class="wrap">
+    <div class="tag">Étape 3 / 4 — Réguler</div>
+    <div class="profile-badge" id="profile-badge-s3"></div>
+    <h1>Trois chemins<br>pour <em>traverser ça</em></h1>
+    <p class="intro-text">Adapté à ton profil et à l'intensité du moment.</p>
+    <div id="techniques-container"></div>
+    <div class="sep"></div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="goTo('s4')">Vers l'intégration →</button>
+      <button class="btn-secondary" onclick="goTo('s2')">← Retour</button>
+    </div>
+  </div>
+</div>
+
+<!-- S4 : INTÉGRER -->
+<div class="screen" id="s4">
+  <div class="wrap">
+    <div class="tag">Étape 4 / 4 — Intégrer</div>
+    <h1>Avant de <em>refermer</em><br>ce moment</h1>
+    <p class="intro-text">Une dernière étape pour ne pas laisser ce moment sans clôture.</p>
+    <label class="field-label">Où en suis-je maintenant ?</label>
+    <textarea id="apres" placeholder="Est-ce que quelque chose a bougé ? Même légèrement ?"></textarea>
+    <label class="field-label">Ce dont j'ai besoin dans la prochaine heure</label>
+    <textarea id="besoin" placeholder="Du calme, du mouvement, de la nourriture, rien de particulier..."></textarea>
+    <button class="btn-primary" onclick="genererIntegration()" style="margin-bottom:18px">Obtenir mon bilan →</button>
+    <div class="ai-box" id="ai-integration">
+      <div class="ai-label">La Douceur — Réponse personnalisée</div>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <div class="ai-text" id="ai-text"></div>
+    </div>
+    <div class="closing-box" id="closing-box" style="display:none">
+      <div class="closing-title">Tu as traversé quelque chose.</div>
+      <div class="closing-text">Ce n'est pas rien. Traverser une vague émotionnelle sans se perdre dedans — c'est exactement ça, la régulation.</div>
+      <button class="btn-secondary" onclick="restart()" style="color:var(--sand);border-color:var(--terracotta-light)">Nouvelle session</button>
+    </div>
+    <div class="btn-group" style="margin-top:10px">
+      <button class="btn-secondary" onclick="goTo('s3')">← Retour</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let state = { intensity:5, bodySensations:[], context:'', situation:'', profile:'', profileLabel:'' };
+
+const profileData = {
+  tdah: { label:'TDAH ⚡', icon:'⚡', neuro:'Le cerveau TDAH présente une dysrégulation émotionnelle liée au cortex préfrontal. La dopamine joue un rôle central — quand elle manque, l\'amygdale prend le dessus plus facilement et plus vite.' },
+  autisme: { label:'TSA 🌀', icon:'🌀', neuro:'Le système nerveux autistique traite les stimuli avec plus d\'intensité et de profondeur. La surcharge peut arriver avant même d\'être consciente, et la récupération demande souvent plus de temps.' },
+  hypersensibilite: { label:'Hypersensibilité ✦', icon:'✦', neuro:'Le seuil de traitement sensoriel et émotionnel est plus bas. Ce que d\'autres perçoivent comme neutre peut atteindre une intensité significative pour ton système nerveux.' },
+  borderline: { label:'Borderline ◇', icon:'◇', neuro:'Les vagues émotionnelles arrivent vite et fort — c\'est Linehan qui parle de "peau émotionnelle plus fine". La régulation prend plus de temps à revenir à la ligne de base.' }
+};
+
+const intensityLabels = { 1:'À peine perceptible',2:'Léger',3:'Présent mais doux',4:'Inconfortable',5:'Inconfortable mais gérable',6:'Difficile à ignorer',7:'Envahissant',8:'Très intense',9:'Submersif',10:'Insurmontable en ce moment' };
+const intensityColors = { 1:'#7CAE9E',2:'#7CAE9E',3:'#8C9E7C',4:'#A67C6B',5:'#A67C6B',6:'#8C6B4A',7:'#7B4A3A',8:'#6B3A2A',9:'#5A2A1A',10:'#4A1A0A' };
+
+// ============ NAVIGATION ============
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const labels = { s0:'Régulation émotionnelle', 's-profile':'Mon profil', s1:'Étape 1 — Identifier', s2:'Étape 2 — Comprendre', s3:'Étape 3 — Réguler', s4:'Étape 4 — Intégrer' };
+  document.getElementById('nav-step').textContent = labels[id] || '';
+}
+
+function selectProfile(el, profile) {
+  document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.profile = profile;
+  state.profileLabel = profileData[profile].label;
+}
+
+function goToIdentifier() {
+  if (!state.profile) { state.profile='tdah'; state.profileLabel=profileData.tdah.label; }
+  updateProfileBadges();
+  goTo('s1');
+}
+
+function updateProfileBadges() {
+  ['s1','s2','s3'].forEach(id => {
+    const el = document.getElementById(`profile-badge-${id}`);
+    if (el) el.textContent = state.profileLabel || '';
+  });
+}
+
+// ============ INTENSITY ============
+function updateIntensity(val) {
+  state.intensity = parseInt(val);
+  document.getElementById('intensity-num').textContent = val;
+  document.getElementById('intensity-num').style.color = intensityColors[val];
+  document.getElementById('intensity-desc').textContent = intensityLabels[val];
+}
+
+function toggleBody(el) {
+  el.classList.toggle('selected');
+  const val = el.dataset.val;
+  if (el.classList.contains('selected')) state.bodySensations.push(val);
+  else state.bodySensations = state.bodySensations.filter(v => v !== val);
+}
+
+function toggleContext(el) {
+  document.querySelectorAll('.context-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.context = el.dataset.val;
+}
+
+// ============ COMPRENDRE ============
+function goToComprendre() {
+  state.situation = document.getElementById('situation').value;
+  const i = state.intensity;
+  let title, text;
+  if (i <= 3) { title='Le système nerveux en légère activation'; text='Ton <strong>amygdale</strong> a capté quelque chose. L\'activation est légère — le <strong>cortex préfrontal</strong> est encore bien en ligne pour moduler.'; }
+  else if (i <= 6) { title="L'amygdale prend de la place"; text='L\'<strong>amygdale</strong> est activée et mobilise des ressources. Le <strong>cortex préfrontal</strong> a moins d\'accès. La pensée peut sembler moins claire.'; }
+  else { title='Le système nerveux en mode protection'; text='Le <strong>système sympathique</strong> est fortement activé. Le cortex préfrontal est en grande partie mis hors ligne. Le corps est en mode survie — pas en mode réflexion.'; }
+  document.getElementById('neuro-title').textContent = title;
+  document.getElementById('neuro-text').innerHTML = text;
+  document.getElementById('profile-neuro-text').textContent = state.profile ? profileData[state.profile].neuro : '';
+  buildTechniques();
+  goTo('s2');
+}
+
+// ============ BREATHING TIMER ============
+let breathInterval = null;
+let breathPhase = 0;
+let breathCount = 0;
+let breathCycles = 0;
+const breathPhases = [
+  { label:'Inspire', duration:4, color:'#7CAE9E' },
+  { label:'Retiens', duration:2, color:'#A67C6B' },
+  { label:'Expire', duration:6, color:'#7B9BAE' },
+  { label:'Pause', duration:2, color:'#C8B8A2' }
+];
+
+function startBreathing(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  breathPhase = 0; breathCount = 0; breathCycles = 0;
+  updateBreathing(containerId);
+  clearInterval(breathInterval);
+  breathInterval = setInterval(() => {
+    breathCount++;
+    const phase = breathPhases[breathPhase];
+    if (breathCount >= phase.duration) {
+      breathCount = 0;
+      breathPhase = (breathPhase + 1) % breathPhases.length;
+      if (breathPhase === 0) { breathCycles++; document.getElementById(`cycles-${containerId}`).textContent = `${breathCycles} cycle${breathCycles>1?'s':''} complété${breathCycles>1?'s':''}`; }
+    }
+    updateBreathing(containerId);
+  }, 1000);
+  el.querySelector('.breath-start').style.display = 'none';
+  el.querySelector('.breath-stop').style.display = 'inline-block';
+}
+
+function stopBreathing(containerId) {
+  clearInterval(breathInterval);
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.querySelector('.breath-start').style.display = 'inline-block';
+  el.querySelector('.breath-stop').style.display = 'none';
+  el.querySelector('.breathing-instruction').textContent = 'Prêt';
+  el.querySelector('.breathing-count').textContent = '';
+  el.querySelector('.breathing-progress').style.strokeDashoffset = 440;
+}
+
+function updateBreathing(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const phase = breathPhases[breathPhase];
+  const progress = breathCount / phase.duration;
+  const offset = 440 - (440 * progress);
+  el.querySelector('.breathing-progress').style.strokeDashoffset = offset;
+  el.querySelector('.breathing-progress').style.stroke = phase.color;
+  el.querySelector('.breathing-instruction').textContent = phase.label;
+  el.querySelector('.breathing-count').textContent = phase.duration - breathCount;
+}
+
+// ============ TECHNIQUES ============
+const techniques = {
+  low: {
+    tdah: [
+      { num:'01', name:'Vide-tête express', desc:'Sortir l\'information de la tête pour libérer la RAM cognitive.', steps:['Prends un papier ou ouvre une note.','Écris tout ce qui est dans ta tête — sans ordre, sans filtre.','Ferme ensuite la note. L\'info est en sécurité ailleurs.','La mémoire de travail est libérée pour le présent.'], breath:false },
+      { num:'02', name:'Respiration guidée', desc:'Expiration longue pour activer le frein vagal.', steps:[], breath:true, breathId:'breath-low-2' },
+      { num:'03', name:'Scan corporel doux', desc:'Déplacer l\'attention vers les sensations sans chercher à les modifier.', steps:['Ferme les yeux si possible.','Commence par les pieds — remarque le contact avec le sol.','Monte lentement jusqu\'à la tête.','Nomme intérieurement ce que tu sens, sans juger.'], breath:false }
+    ],
+    autisme: [
+      { num:'01', name:'Environnement doux', desc:'Réduire la charge sensorielle avant tout.', steps:['Baisse les lumières si possible.','Mets des bouchons d\'oreille ou un casque.','Trouve un espace avec moins de stimuli.','Donne à ton système nerveux un contexte plus sûr.'], breath:false },
+      { num:'02', name:'Respiration guidée', desc:'Activation du frein vagal par l\'expiration longue.', steps:[], breath:true, breathId:'breath-aut-2' },
+      { num:'03', name:'Stimming régulateur', desc:'Le mouvement répétitif peut réguler le système nerveux.', steps:['Autorise-toi à te balancer doucement.','Ou à frotter tes mains sur une texture.','Ou à faire un mouvement répétitif qui te convient.','Ce n\'est pas un problème. C\'est de la régulation.'], breath:false }
+    ],
+    hypersensibilite: [
+      { num:'01', name:'Respiration guidée', desc:'Activation du système parasympathique.', steps:[], breath:true, breathId:'breath-hyp-1' },
+      { num:'02', name:'Couverture lestée ou chaleur', desc:'La pression douce et la chaleur signalent la sécurité au système nerveux.', steps:['Une couverture lourde sur les épaules ou les jambes.','Ou une bouillotte chaude sur le ventre.','La pression active les mécanorécepteurs — signal de calme.','Reste 5 à 10 minutes dans cet état.'], breath:false },
+      { num:'03', name:'Nature ou sons doux', desc:'Sons et visuels naturels activent le vagal ventral.', steps:['Mets des sons de nature (pluie, forêt, vagues).','Ou ouvre une fenêtre si possible.','Regarde quelque chose de vert ou de lointain.','Laisse les sens se déposer.'], breath:false }
+    ],
+    borderline: [
+      { num:'01', name:'Respiration guidée', desc:'Ralentir le rythme cardiaque pour apaiser l\'amygdale.', steps:[], breath:true, breathId:'breath-bor-1' },
+      { num:'02', name:'Nommer sans juger', desc:'Mettre des mots réduit l\'activation amygdalienne.', steps:['Dis intérieurement ou à voix basse : "Je ressens..."','Nomme l\'émotion sans l\'amplifier ni la minimiser.','Puis : "Et c\'est compréhensible parce que..."','Le fait de nommer crée de la distance avec l\'émotion.'], breath:false },
+      { num:'03', name:'Contact sécurisant', desc:'La présence bienveillante régule le système nerveux.', steps:['Si possible, appelle ou écris à quelqu\'un en qui tu as confiance.','Un message court suffit : "J\'ai besoin d\'un peu de présence."','Ou pose ta main sur ta poitrine — la chaleur de ta propre main compte.'], breath:false }
+    ]
+  }
+};
+
+function getProfileTechniques() {
+  const p = state.profile || 'tdah';
+  const i = state.intensity;
+  const set = techniques.low[p] || techniques.low.tdah;
+  return set;
+}
+
+function buildTechniques() {
+  const set = getProfileTechniques();
+  const container = document.getElementById('techniques-container');
+  container.innerHTML = set.map((t, idx) => `
+    <div class="technique-card">
+      <div class="technique-header" onclick="toggleTechnique(this)">
+        <div class="technique-header-left">
+          <div class="technique-num">${t.num}</div>
+          <div class="technique-name">${t.name}</div>
+        </div>
+        <div class="technique-toggle">+</div>
+      </div>
+      <div class="technique-body">
+        <p>${t.desc}</p>
+        ${t.breath ? `
+          <div class="breathing-container" id="${t.breathId}">
+            <div class="breathing-circle-wrap">
+              <svg class="breathing-svg" viewBox="0 0 160 160">
+                <circle class="breathing-track" cx="80" cy="80" r="70"/>
+                <circle class="breathing-progress" cx="80" cy="80" r="70"/>
+              </svg>
+              <div class="breathing-center">
+                <div class="breathing-instruction">Prêt</div>
+                <div class="breathing-count"></div>
+              </div>
+            </div>
+            <div class="breathing-controls">
+              <button class="breath-btn breath-start" onclick="startBreathing('${t.breathId}')">Démarrer</button>
+              <button class="breath-btn breath-stop" style="display:none" onclick="stopBreathing('${t.breathId}')">Arrêter</button>
+            </div>
+            <div class="breath-cycles" id="cycles-${t.breathId}"></div>
+          </div>
+        ` : `
+          <div class="technique-steps">
+            ${t.steps.map((s,si) => `<div class="technique-step"><span class="step-num">${si+1}</span><span>${s}</span></div>`).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleTechnique(header) {
+  const body = header.nextElementSibling;
+  const toggle = header.querySelector('.technique-toggle');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.technique-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.technique-toggle').forEach(t => { t.textContent='+'; });
+  if (!isOpen) { body.classList.add('open'); toggle.textContent='−'; }
+}
+
+// ============ INTÉGRATION IA ============
+async function genererIntegration() {
+  const apres = document.getElementById('apres').value;
+  const besoin = document.getElementById('besoin').value;
+  const bodySens = state.bodySensations.length > 0 ? state.bodySensations.join(', ') : 'non précisées';
+  const profil = state.profileLabel || 'non précisé';
+
+  const prompt = `Profil : ${profil}. Intensité initiale : ${state.intensity}/10. Sensations : ${bodySens}. Contexte : ${state.context || 'non précisé'}. Situation : ${state.situation || 'non décrite'}. Après la session : "${apres}". Besoin : "${besoin}". Rédige un retour personnalisé de 4 phrases — valide le vécu, nomme quelque chose de précis sur ce qui s'est passé, et termine par une phrase d'ancrage bienveillante pour la prochaine heure.`;
+
+  const box = document.getElementById('ai-integration');
+  const textEl = document.getElementById('ai-text');
+  box.classList.add('visible');
+  textEl.style.display = 'none';
+  box.querySelector('.loading-dots').style.display = 'flex';
+
+  try {
+    const res = await fetch('/api/claude', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        system:'Tu es Jennifer Radoux, créatrice de La Douceur. Tu écris en français, sans emojis, avec bienveillance et précision. Ton ton est chaleureux, incarné, non moralisateur.',
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || 'Réponse indisponible.';
+    box.querySelector('.loading-dots').style.display = 'none';
+    textEl.textContent = text;
+    textEl.style.display = 'block';
+
+    // Sauvegarder la session
+    saveSession({ intensity:state.intensity, context:state.context, profile:state.profileLabel, note:apres, response:text });
+    document.getElementById('closing-box').style.display = 'block';
+  } catch(e) {
+    box.querySelector('.loading-dots').style.display = 'none';
+    textEl.textContent = 'La connexion n\'a pas pu être établie. Vérifiez votre connexion et réessayez.';
+    textEl.style.display = 'block';
+  }
+}
+
+// ============ HISTORIQUE ============
+function saveSession(session) {
+  try {
+    const history = JSON.parse(localStorage.getItem('la-douceur-history') || '[]');
+    history.unshift({ ...session, date: new Date().toISOString() });
+    if (history.length > 20) history.pop();
+    localStorage.setItem('la-douceur-history', JSON.stringify(history));
+  } catch(e) {}
+}
+
+function openHistory() {
+  const history = JSON.parse(localStorage.getItem('la-douceur-history') || '[]');
+  const list = document.getElementById('history-list');
+  const clearBtn = document.getElementById('clear-btn');
+
+  if (history.length === 0) {
+    list.innerHTML = '<div class="history-empty">Aucune session enregistrée pour l\'instant.</div>';
+    clearBtn.style.display = 'none';
+  } else {
+    clearBtn.style.display = 'block';
+    list.innerHTML = history.map(s => {
+      const d = new Date(s.date);
+      const dateStr = d.toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      return `
+        <div class="history-item">
+          <div class="history-item-date">${dateStr}</div>
+          <div class="history-item-intensity">
+            <div class="intensity-badge">${s.intensity}</div>
+            <span style="font-size:13px;color:var(--terracotta)">${s.profile || ''} · ${s.context || 'contexte non précisé'}</span>
+          </div>
+          ${s.note ? `<div class="history-item-note">${s.note}</div>` : ''}
+        </div>`;
+    }).join('');
+  }
+  document.getElementById('history-panel').classList.add('open');
+}
+
+function closeHistory() { document.getElementById('history-panel').classList.remove('open'); }
+function closeHistoryOutside(e) { if (e.target === document.getElementById('history-panel')) closeHistory(); }
+function clearHistory() {
+  if (confirm('Effacer tout l\'historique ?')) {
+    localStorage.removeItem('la-douceur-history');
+    closeHistory();
+  }
+}
+
+// ============ RESTART ============
+function restart() {
+  clearInterval(breathInterval);
+  state = { intensity:5, bodySensations:[], context:'', situation:'', profile:'', profileLabel:'' };
+  document.getElementById('intensity-slider').value = 5;
+  updateIntensity(5);
+  document.querySelectorAll('.body-chip,.context-chip,.profile-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('situation').value = '';
+  document.getElementById('apres').value = '';
+  document.getElementById('besoin').value = '';
+  document.getElementById('ai-integration').classList.remove('visible');
+  document.getElementById('closing-box').style.display = 'none';
+  goTo('s0');
+}
+</script>
+</body>
+</html>
